@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아두이노 LED 재귀함수 시뮬레이터</title>
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: #f0f4f8;
+    padding: 30px 10px;
+  }
+
+  .container {
+    max-width: 600px;
+    margin: auto;
+    padding: 25px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px #0002;
+  }
+
+  .led-container {
+    display: flex;
+    justify-content: space-around;
+    gap: 8px;
+    margin: 30px 0;
+  }
+
+  .led {
+    width: 55px;
+    height: 55px;
+    background: #555;
+    border-radius: 50%;
+    margin: 10px auto;
+  }
+
+  .led.on {
+    background: yellow;
+    box-shadow: 0 0 25px orange;
+  }
+
+  button {
+    padding: 10px 18px;
+    margin: 5px;
+    cursor: pointer;
+    border-radius: 8px;
+    border: 1px solid #aaa;
+  }
+
+  button:hover {
+    background: #dbeafe;
+  }
+
+  #status {
+    font-size: 18px;
+    font-weight: bold;
+    margin: 20px;
+  }
+
+  #log {
+    background: #172033;
+    color: white;
+    padding: 15px;
+    text-align: left;
+    border-radius: 8px;
+    white-space: pre-wrap;
+    font-family: monospace;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>💡 아두이노 LED 순환 시뮬레이터</h2>
+  <p>재귀함수를 이용한 LED 4개 순환 (10회)</p>
+
+  <div class="led-container">
+    <div>
+      <div class="led" id="led0"></div>
+      LED 1<br>D2
+    </div>
+
+    <div>
+      <div class="led" id="led1"></div>
+      LED 2<br>D3
+    </div>
+
+    <div>
+      <div class="led" id="led2"></div>
+      LED 3<br>D4
+    </div>
+
+    <div>
+      <div class="led" id="led3"></div>
+      LED 4<br>D5
+    </div>
+  </div>
+
+  <div id="status" aria-live="polite">
+    준비 완료 (0 / 10회)
+  </div>
+
+  <button onclick="start()">▶ 시작</button>
+  <button onclick="pause()">⏸ 일시정지</button>
+  <button onclick="reset()">↺ 초기화</button>
+
+  <p>
+    점등 간격:
+    <input type="range" id="speed"
+           min="100" max="1500"
+           step="100" value="500">
+    <span id="speedValue">500</span> ms
+  </p>
+
+  <h3>재귀함수 실행 기록</h3>
+  <div id="log">실행 준비</div>
+
+</div>
+
+<script>
+  const leds = [
+    document.getElementById("led0"),
+    document.getElementById("led1"),
+    document.getElementById("led2"),
+    document.getElementById("led3")
+  ];
+
+  const statusText = document.getElementById("status");
+  const log = document.getElementById("log");
+  const speed = document.getElementById("speed");
+  const speedValue = document.getElementById("speedValue");
+
+  let index = 0;
+  let count = 0;
+  let running = false;
+  let timer = null;
+
+  // 재귀함수
+  function ledCycle() {
+
+    // 종료 조건: 10회
+    if (count >= 10) {
+      running = false;
+      turnOffAll();
+      statusText.textContent = "✅ 10회 반복 완료!";
+      log.textContent = "재귀함수 종료: count = 10";
+      return;
+    }
+
+    if (!running) return;
+
+    // 모든 LED 끄기
+    turnOffAll();
+
+    // 현재 LED 켜기
+    leds[index].classList.add("on");
+
+    statusText.textContent =
+      `${count + 1}회차 / 10회 - LED ${index + 1} ON`;
+
+    log.textContent =
+      `ledCycle()\n` +
+      `현재 LED: ${index + 1}\n` +
+      `아두이노 포트: D${index + 2}\n` +
+      `반복 횟수: ${count + 1}`;
+
+    // 다음 LED
+    index = (index + 1) % 4;
+
+    // LED 4개를 모두 순환하면 1회 증가
+    if (index === 0) {
+      count++;
+    }
+
+    // 재귀 호출 예약
+    timer = setTimeout(ledCycle, Number(speed.value));
+  }
+
+  function turnOffAll() {
+    leds.forEach(led => led.classList.remove("on"));
+  }
+
+  function start() {
+    if (running) return;
+
+    if (count >= 10) {
+      reset();
+    }
+
+    running = true;
+    ledCycle();
+  }
+
+  function pause() {
+    running = false;
+    clearTimeout(timer);
+    turnOffAll();
+    statusText.textContent = "⏸ 일시정지";
+  }
+
+  function reset() {
+    running = false;
+    clearTimeout(timer);
+
+    index = 0;
+    count = 0;
+
+    turnOffAll();
+
+    statusText.textContent = "준비 완료 (0 / 10회)";
+    log.textContent = "실행 준비";
+  }
+
+  speed.addEventListener("input", function() {
+    speedValue.textContent = speed.value;
+  });
+</script>
+
+</body>
+</html>
