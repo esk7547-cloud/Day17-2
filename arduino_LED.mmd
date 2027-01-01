@@ -1,8 +1,9 @@
 flowchart TD
-    A["시작"] --> B["LED 핀 목록 설정<br>index = 0, count = 0"]
+%%{init: {'flowchart': {'wrappingWidth': 450}}}%%
+    A(["시작"]) --> B["LED 핀 목록 설정<br>index = 0, count = 0"]
     B --> C{"count >= 10?"}
     C -->|예| D["10회 반복 완료 출력"]
-    D --> E["종료"]
+    D --> E(["종료"])
     C -->|아니오| F["현재 LED 핀 선택"]
     F --> G["LED ON 출력"]
     G --> H["0.5초 대기"]
@@ -14,3 +15,8 @@ flowchart TD
     L --> N["다음 LED로 재귀 호출"]
     M --> N
     N --> C
+
+    style A color:#FFFFFF, fill:#AA00FF, stroke:#AA00FF
+    style E color:#FFFFFF, fill:#AA00FF, stroke:#AA00FF
+    style G color:#FFFFFF, stroke:#00C853, fill:#00C853
+    style I color:#FFFFFF, stroke:#2962FF, fill:#2962FF

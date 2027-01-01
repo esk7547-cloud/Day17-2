@@ -1,7 +1,12 @@
 flowchart TD
+%%{init: {'flowchart': {'wrappingWidth': 450}}}%%
     A([fibonacci n 호출]) --> B{n < 2?}
     B -- 예 --> C[n 반환]
     B -- 아니오 --> D[fibonacci n-1 호출]
     D --> E[fibonacci n-2 호출]
     E --> F[두 호출의 결과를 더함]
     F --> G[합계 반환]
+
+    style E color:#FFFFFF, stroke:#AA00FF, fill:#AA00FF
+    style G color:#FFFFFF, stroke:#00C853, fill:#00C853
+    
